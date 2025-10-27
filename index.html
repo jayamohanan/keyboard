@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Keyboard Layout Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+        }
+
+        .level {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .message {
+            font-size: 1.1em;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .keyboard {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .keyboard-row {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .key {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            user-select: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .key:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+            border-color: #667eea;
+        }
+
+        .key.selected {
+            background: linear-gradient(145deg, #667eea, #764ba2);
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.1);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.4);
+        }
+
+        .key.correct {
+            background: linear-gradient(145deg, #48bb78, #38a169);
+            color: white;
+            border-color: #38a169;
+            animation: correct-pulse 0.5s ease;
+        }
+
+        .key.swapped {
+            animation: swap-animation 0.5s ease;
+        }
+
+        @keyframes correct-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+        }
+
+        @keyframes swap-animation {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(0.9) rotate(-5deg); }
+            75% { transform: scale(0.9) rotate(5deg); }
+        }
+
+        @keyframes win-celebration {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .reset-btn {
+            background: linear-gradient(145deg, #fc8181, #f56565);
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: linear-gradient(145deg, #f56565, #e53e3e);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(245, 101, 101, 0.4);
+        }
+
+        .next-btn {
+            background: linear-gradient(145deg, #48bb78, #38a169);
+            color: white;
+            display: none;
+        }
+
+        .next-btn:hover {
+            background: linear-gradient(145deg, #38a169, #2f855a);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(72, 187, 120, 0.4);
+        }
+
+        .next-btn.show {
+            display: inline-block;
+            animation: win-celebration 0.6s ease infinite;
+        }
+
+        .win-message {
+            text-align: center;
+            font-size: 1.5em;
+            color: #48bb78;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .win-message.show {
+            display: block;
+            animation: win-celebration 0.6s ease infinite;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .key {
+                width: 45px;
+                height: 45px;
+                font-size: 1.2em;
+            }
+
+            .info-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .key {
+                width: 35px;
+                height: 35px;
+                font-size: 1em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>⌨️ Keyboard Layout Challenge</h1>
+        <p class="subtitle">Find the two swapped keys and fix the keyboard!</p>
+        
+        <div class="info-bar">
+            <div class="level">Level: <span id="levelNumber">1</span></div>
+            <div class="message" id="message">Select two keys to swap</div>
+        </div>
+
+        <div id="keyboard" class="keyboard"></div>
+
+        <div class="win-message" id="winMessage">🎉 Perfect! You fixed the keyboard! 🎉</div>
+
+        <div class="buttons">
+            <button class="reset-btn" onclick="resetCurrentLevel()">Reset Level</button>
+            <button class="next-btn" id="nextBtn" onclick="nextLevel()">Next Level →</button>
+        </div>
+    </div>
+
+    <script>
+        // Standard QWERTY keyboard layout
+        const CORRECT_LAYOUT = [
+            ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
+            ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L'],
+            ['Z', 'X', 'C', 'V', 'B', 'N', 'M']
+        ];
+
+        let currentLayout = [];
+        let selectedKeys = [];
+        let level = 1;
+        let swappedPositions = [];
+
+        function initGame() {
+            currentLayout = JSON.parse(JSON.stringify(CORRECT_LAYOUT));
+            swapRandomKeys();
+            renderKeyboard();
+            updateMessage("Select two keys to swap");
+            document.getElementById('winMessage').classList.remove('show');
+            document.getElementById('nextBtn').classList.remove('show');
+        }
+
+        function swapRandomKeys() {
+            // Get all positions
+            const positions = [];
+            for (let row = 0; row < currentLayout.length; row++) {
+                for (let col = 0; col < currentLayout[row].length; col++) {
+                    positions.push({ row, col });
+                }
+            }
+
+            // Randomly select two different positions
+            const pos1 = positions[Math.floor(Math.random() * positions.length)];
+            let pos2;
+            do {
+                pos2 = positions[Math.floor(Math.random() * positions.length)];
+            } while (pos1.row === pos2.row && pos1.col === pos2.col);
+
+            // Swap the keys
+            const temp = currentLayout[pos1.row][pos1.col];
+            currentLayout[pos1.row][pos1.col] = currentLayout[pos2.row][pos2.col];
+            currentLayout[pos2.row][pos2.col] = temp;
+
+            swappedPositions = [pos1, pos2];
+        }
+
+        function renderKeyboard() {
+            const keyboardDiv = document.getElementById('keyboard');
+            keyboardDiv.innerHTML = '';
+
+            currentLayout.forEach((row, rowIndex) => {
+                const rowDiv = document.createElement('div');
+                rowDiv.className = 'keyboard-row';
+
+                row.forEach((letter, colIndex) => {
+                    const keyDiv = document.createElement('div');
+                    keyDiv.className = 'key';
+                    keyDiv.textContent = letter;
+                    keyDiv.dataset.row = rowIndex;
+                    keyDiv.dataset.col = colIndex;
+                    keyDiv.onclick = () => selectKey(rowIndex, colIndex);
+                    rowDiv.appendChild(keyDiv);
+                });
+
+                keyboardDiv.appendChild(rowDiv);
+            });
+        }
+
+        function selectKey(row, col) {
+            const keyElement = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+            
+            // Check if already selected
+            const existingIndex = selectedKeys.findIndex(k => k.row === row && k.col === col);
+            
+            if (existingIndex !== -1) {
+                // Deselect
+                selectedKeys.splice(existingIndex, 1);
+                keyElement.classList.remove('selected');
+            } else if (selectedKeys.length < 2) {
+                // Select
+                selectedKeys.push({ row, col, element: keyElement });
+                keyElement.classList.add('selected');
+                
+                if (selectedKeys.length === 2) {
+                    setTimeout(() => swapKeys(), 300);
+                }
+            }
+
+            updateMessage(selectedKeys.length === 0 ? "Select two keys to swap" : 
+                         selectedKeys.length === 1 ? "Select one more key" : "Swapping...");
+        }
+
+        function swapKeys() {
+            const key1 = selectedKeys[0];
+            const key2 = selectedKeys[1];
+
+            // Swap in the layout
+            const temp = currentLayout[key1.row][key1.col];
+            currentLayout[key1.row][key1.col] = currentLayout[key2.row][key2.col];
+            currentLayout[key2.row][key2.col] = temp;
+
+            // Update UI
+            key1.element.textContent = currentLayout[key1.row][key1.col];
+            key2.element.textContent = currentLayout[key2.row][key2.col];
+
+            // Add swap animation
+            key1.element.classList.add('swapped');
+            key2.element.classList.add('swapped');
+
+            setTimeout(() => {
+                key1.element.classList.remove('swapped');
+                key2.element.classList.remove('swapped');
+            }, 500);
+
+            // Clear selection
+            key1.element.classList.remove('selected');
+            key2.element.classList.remove('selected');
+            selectedKeys = [];
+
+            // Check if correct
+            setTimeout(() => checkWin(), 600);
+        }
+
+        function checkWin() {
+            let isCorrect = true;
+
+            for (let row = 0; row < currentLayout.length; row++) {
+                for (let col = 0; col < currentLayout[row].length; col++) {
+                    if (currentLayout[row][col] !== CORRECT_LAYOUT[row][col]) {
+                        isCorrect = false;
+                        break;
+                    }
+                }
+                if (!isCorrect) break;
+            }
+
+            if (isCorrect) {
+                updateMessage("Perfect! Keyboard fixed! 🎉");
+                document.getElementById('winMessage').classList.add('show');
+                document.getElementById('nextBtn').classList.add('show');
+                highlightAllKeys();
+            } else {
+                updateMessage("Select two keys to swap");
+            }
+        }
+
+        function highlightAllKeys() {
+            const allKeys = document.querySelectorAll('.key');
+            allKeys.forEach((key, index) => {
+                setTimeout(() => {
+                    key.classList.add('correct');
+                }, index * 30);
+            });
+        }
+
+        function updateMessage(text) {
+            document.getElementById('message').textContent = text;
+        }
+
+        function resetCurrentLevel() {
+            selectedKeys.forEach(key => key.element.classList.remove('selected'));
+            selectedKeys = [];
+            initGame();
+        }
+
+        function nextLevel() {
+            level++;
+            document.getElementById('levelNumber').textContent = level;
+            initGame();
+        }
+
+        // Start the game
+        initGame();
+    </script>
+</body>
+</html>
